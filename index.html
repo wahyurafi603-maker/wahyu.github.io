@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wahyu Rafi Institute</h1>
+  <img src="foto-ana.jpg" alt="Foto Wahyu" class="w-24 h-24 mx-auto mt-3 rounded-full object-cover shadow">
+  <h1 class="text-xl font-bold text-red-600" - Peta Indonesia PRO MAX</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+body { font-family: 'Poppins', sans-serif; }
+#map { height: 100vh; }
+.sidebar { width: 300px; }
+</style>
+</head>
+
+<body class="flex">
+
+<!-- SIDEBAR -->
+<div class="sidebar bg-white shadow-lg p-4 overflow-y-auto">
+  <h1 class="text-xl font-bold text-red-600 mb-4">Wahyu Rafi Institute</h1>
+  <input id="search" placeholder="Cari kota..." class="w-full border px-3 py-2 rounded mb-4" onkeyup="searchCity()">
+
+  <ul id="cityList" class="space-y-2 text-sm"></ul>
+</div>
+
+<!-- MAP -->
+<div id="map" class="flex-1"></div>
+
+<script>
+
+const map = L.map('map').setView([-2.5,118],5);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+// DATA LEBIH BANYAK
+const locations = [
+{name:"Jakarta",coords:[-6.2,106.8],desc:"Ibukota Indonesia",pop:"10 juta"},
+{name:"Bekasi",coords:[-6.2383,106.9756],desc:"Kota penyangga Jakarta (Jawa Barat)",pop:"2.5 juta"},
+{name:"Bandung",coords:[-6.9,107.6],desc:"Jawa Barat",pop:"2.5 juta"},
+{name:"Surabaya",coords:[-7.25,112.75],desc:"Jawa Timur",pop:"3 juta"},
+{name:"Medan",coords:[3.59,98.67],desc:"Sumatera Utara",pop:"2.4 juta"},
+{name:"Makassar",coords:[-5.14,119.4],desc:"Sulawesi Selatan",pop:"1.5 juta"},
+{name:"Jayapura",coords:[-2.53,140.7],desc:"Papua",pop:"300 ribu"},
+{name:"Pontianak",coords:[-0.02,109.34],desc:"Kalimantan Barat",pop:"600 ribu"},
+{name:"Banjarmasin",coords:[-3.32,114.59],desc:"Kalimantan Selatan",pop:"700 ribu"},
+{name:"Padang",coords:[-0.95,100.35],desc:"Sumatera Barat",pop:"900 ribu"},
+{name:"Palembang",coords:[-2.99,104.75],desc:"Sumatera Selatan",pop:"1.7 juta"},
+{name:"Semarang",coords:[-6.97,110.42],desc:"Jawa Tengah",pop:"1.6 juta"}
+];
+
+let markers=[];
+const list=document.getElementById('cityList');
+
+locations.forEach((loc,i)=>{
+
+// marker
+const m=L.marker(loc.coords).addTo(map);
+markers.push({marker:m,data:loc});
+
+// sidebar list
+let li=document.createElement('li');
+li.innerText=loc.name;
+li.className="cursor-pointer hover:text-red-500";
+li.onclick=()=>focusCity(loc);
+list.appendChild(li);
+
+// click map
+m.on('click',()=>focusCity(loc));
+});
+
+function focusCity(loc){
+map.setView(loc.coords,8);
+L.popup()
+.setLatLng(loc.coords)
+.setContent(`<b>${loc.name}</b><br>${loc.desc}<br>Populasi: ${loc.pop}`)
+.openOn(map);
+}
+
+function searchCity(){
+const q=document.getElementById('search').value.toLowerCase();
+markers.forEach(m=>{
+ if(m.data.name.toLowerCase().includes(q)){
+  focusCity(m.data);
+ }
+});
+}
+
+</script>
+
+</body>
+</html>
